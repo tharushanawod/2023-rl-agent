@@ -14,6 +14,11 @@ from actions import (
     get_available_actions,
     apply_action
 )
+from passenger_assignment import (
+    route_segment,
+    segment_time,
+    assign_passengers
+)
 
 
 def load_road_network(file_path):
@@ -57,70 +62,19 @@ def load_demand_matrix(file_path):
 
 demand = load_demand_matrix("data/mandl_od_matrix.csv")
 
+state = (
+    (9, 15, 8, 6, 3, 2, 4, 12),
+    (2, 5, 4, 6, 8, 10, 14, 13, 11, 12),
+    (9, 15, 7, 10, 8, 6, 4, 12, 11, 13),
+    (1, 2, 3, 6, 8, 15, 7, 10, 11, 12)
+)
 
-# print("\n--- State Representation Test ---")
+result = assign_passengers(
+    graph,
+    state,
+    demand
+)
 
-# state = initial_state()
-
-# print("Initial state:", state)
-
-# state = start_route(state, 1)
-# print("Start route:", state)
-
-# state = add_stop(state, 2)
-# print("Add stop 2:", state)
-
-# state = add_stop(state, 3)
-# print("Add stop 3:", state)
-
-# state = add_stop(state, 6)
-# print("Add stop 6:", state)
-
-# state = start_route(state, 5)
-# print("Start second route:", state)
-
-# state = add_stop(state, 4)
-# print("Add stop 4:", state)
-
-# state = add_stop(state, 12)
-# print("Add stop 12:", state)
-
-# print("\n--- Network Information ---")
-
-# print("Current route:", get_current_route(state))
-# print("Current stop:", get_current_stop(state))
-# print("Number of routes:", get_route_count(state))
-# print("Completed routes:", get_completed_routes(state))
-# print("Covered stops:", sorted(get_covered_stops(state)))
-
-state = ()
-done = False
-
-selected_actions = [
-    ("NEW_ROUTE", 1),
-    ("ADD", 2),
-    ("ADD", 3),
-    ("ADD", 6),
-    ("NEW_ROUTE", 5),
-    ("ADD", 4),
-    ("ADD", 12),
-    ("END", None)
-]
-
-for action in selected_actions:
-
-    state, done = apply_action(
-        graph,
-        state,
-        action
-    )
-
-    print("Action:", action)
-    print("State:", state)
-    print("Done:", done)
-    print()
-
-    if done:
-        break
-
-print("Final network:", state)
+print("Direct:", result["direct"])
+print("Transfer:", result["transfer"])
+print("Unmet:", result["unmet"])
