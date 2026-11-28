@@ -1,5 +1,15 @@
 import csv
 import networkx as nx
+from route_state import (
+    initial_state,
+    start_route,
+    add_stop,
+    get_current_route,
+    get_current_stop,
+    get_route_count,
+    get_completed_routes,
+    get_covered_stops
+)
 
 
 def load_road_network(file_path):
@@ -24,10 +34,6 @@ def load_road_network(file_path):
 
 graph = load_road_network("data/mandl_links.csv")
 
-print("Number of stops:", graph.number_of_nodes())
-print("Number of links:", graph.number_of_edges())
-print("Neighbors of stop 6:", sorted(graph.neighbors(6)))
-
 
 def load_demand_matrix(file_path):
     demand = {}
@@ -47,6 +53,38 @@ def load_demand_matrix(file_path):
 
 demand = load_demand_matrix("data/mandl_od_matrix.csv")
 
-print("Total demand:", sum(demand.values()))
-print("Demand from 6 to 10:", demand[(6, 10)])
-print("Demand from 1 to 2:", demand[(1, 2)])
+
+print("\n--- State Representation Test ---")
+
+state = initial_state()
+
+print("Initial state:", state)
+
+state = start_route(state, 1)
+print("Start route:", state)
+
+state = add_stop(state, 2)
+print("Add stop 2:", state)
+
+state = add_stop(state, 3)
+print("Add stop 3:", state)
+
+state = add_stop(state, 6)
+print("Add stop 6:", state)
+
+state = start_route(state, 5)
+print("Start second route:", state)
+
+state = add_stop(state, 4)
+print("Add stop 4:", state)
+
+state = add_stop(state, 12)
+print("Add stop 12:", state)
+
+print("\n--- Network Information ---")
+
+print("Current route:", get_current_route(state))
+print("Current stop:", get_current_stop(state))
+print("Number of routes:", get_route_count(state))
+print("Completed routes:", get_completed_routes(state))
+print("Covered stops:", sorted(get_covered_stops(state)))
