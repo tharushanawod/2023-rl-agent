@@ -19,6 +19,12 @@ from passenger_assignment import (
     segment_time,
     assign_passengers
 )
+from frequency_setting import (
+    calculate_link_loads,
+    calculate_frequencies,
+    calculate_fleet,
+    evaluate_service
+)
 
 
 def load_road_network(file_path):
@@ -63,18 +69,33 @@ def load_demand_matrix(file_path):
 demand = load_demand_matrix("data/mandl_od_matrix.csv")
 
 state = (
-    (9, 15, 8, 6, 3, 2, 4, 12),
-    (2, 5, 4, 6, 8, 10, 14, 13, 11, 12),
-    (9, 15, 7, 10, 8, 6, 4, 12, 11, 13),
-    (1, 2, 3, 6, 8, 15, 7, 10, 11, 12)
+    (1, 2, 3, 6),
 )
 
-result = assign_passengers(
+result = evaluate_service(
     graph,
     state,
     demand
 )
 
-print("Direct:", result["direct"])
-print("Transfer:", result["transfer"])
-print("Unmet:", result["unmet"])
+print("\n--- Single Route Evaluation ---")
+
+print("Passenger loads:")
+
+for route_id, links in result["loads"].items():
+
+    for link, passengers in links.items():
+
+        print(
+            link,
+            round(passengers, 2)
+        )
+
+print("Frequencies:", {
+    i: round(f, 2)
+    for i, f in result["frequencies"].items()
+})
+
+print("Fleet:", result["fleet"])
+print("Total fleet:", result["total_fleet"])
+print("Feasible:", result["feasible"])
