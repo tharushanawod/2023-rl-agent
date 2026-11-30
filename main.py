@@ -25,7 +25,7 @@ from frequency_setting import (
     calculate_fleet,
     evaluate_service
 )
-
+from travel_time import calculate_travel_time
 
 def load_road_network(file_path):
     graph = nx.Graph()
@@ -70,32 +70,31 @@ demand = load_demand_matrix("data/mandl_od_matrix.csv")
 
 state = (
     (1, 2, 3, 6),
+    (6, 8, 10)
 )
 
-result = evaluate_service(
+service = evaluate_service(
     graph,
     state,
     demand
 )
 
-print("\n--- Single Route Evaluation ---")
+travel = calculate_travel_time(
+    graph,
+    service["assignment"],
+    service["frequencies"]
+)
 
-print("Passenger loads:")
+print("\n--- Network Evaluation ---")
 
-for route_id, links in result["loads"].items():
+print("Direct:", service["assignment"]["direct"])
+print("Transfer:", service["assignment"]["transfer"])
+print("Unmet:", service["assignment"]["unmet"])
 
-    for link, passengers in links.items():
+print("Fleet:", service["total_fleet"])
 
-        print(
-            link,
-            round(passengers, 2)
-        )
-
-print("Frequencies:", {
-    i: round(f, 2)
-    for i, f in result["frequencies"].items()
-})
-
-print("Fleet:", result["fleet"])
-print("Total fleet:", result["total_fleet"])
-print("Feasible:", result["feasible"])
+print("Waiting time:", round(travel["waiting"], 2))
+print("In-vehicle time:", round(travel["in_vehicle"], 2))
+print("Transfer time:", round(travel["transfer"], 2))
+print("Total travel time:", round(travel["total"], 2))
+print("Average travel time:", round(travel["average"], 2))
