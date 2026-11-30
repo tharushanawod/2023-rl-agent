@@ -26,6 +26,10 @@ from frequency_setting import (
     evaluate_service
 )
 from travel_time import calculate_travel_time
+from reward import (
+    calculate_reward,
+    evaluate_network
+)
 
 def load_road_network(file_path):
     graph = nx.Graph()
@@ -68,33 +72,38 @@ def load_demand_matrix(file_path):
 
 demand = load_demand_matrix("data/mandl_od_matrix.csv")
 
-state = (
-    (1, 2, 3, 6),
-    (6, 8, 10)
+from actions import (
+    get_available_actions,
+    apply_action
 )
 
-service = evaluate_service(
+state = ((1, 2, 3, 6),)
+
+actions = get_available_actions(
     graph,
-    state,
-    demand
+    state
 )
 
-travel = calculate_travel_time(
-    graph,
-    service["assignment"],
-    service["frequencies"]
-)
+for action in actions:
 
-print("\n--- Network Evaluation ---")
+    if action[0] != "ADD":
+        continue
 
-print("Direct:", service["assignment"]["direct"])
-print("Transfer:", service["assignment"]["transfer"])
-print("Unmet:", service["assignment"]["unmet"])
+    new_state, done = apply_action(
+        graph,
+        state,
+        action
+    )
 
-print("Fleet:", service["total_fleet"])
+    result = evaluate_network(
+        graph,
+        new_state,
+        demand
+    )
 
-print("Waiting time:", round(travel["waiting"], 2))
-print("In-vehicle time:", round(travel["in_vehicle"], 2))
-print("Transfer time:", round(travel["transfer"], 2))
-print("Total travel time:", round(travel["total"], 2))
-print("Average travel time:", round(travel["average"], 2))
+    print("Action:", action)
+    print("New state:", new_state)
+    print("Served:", result["served"])
+    print("Fleet:", result["fleet"])
+    print(f"Reward: {result['reward']:.10f}")
+    print()
