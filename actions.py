@@ -1,5 +1,6 @@
 from route_state import start_route, add_stop
 
+
 def get_available_actions(
     graph,
     state,
@@ -7,43 +8,89 @@ def get_available_actions(
     max_routes=15
 ):
 
-    actions = []
+    # 1. Empty network
 
-    # 1. Start the first route
     if not state:
 
-        for stop in sorted(graph.nodes()):
-            actions.append(("NEW_ROUTE", stop))
+        return [
+            ("NEW_ROUTE", stop)
+            for stop in sorted(graph.nodes)
+            if can_finish_unique(
+                graph,
+                (stop,),
+                set(),
+                max_stops
+            )
+        ]
 
-        return actions
+    actions = []
 
     current_route = state[-1]
-    current_stop = current_route[-1]
 
-    # 2. Extend the current route
+    # 2. Previously completed routes
+
+    existing_routes = {
+        route_key(route)
+        for route in state[:-1]
+    }
+
+    # 3. ADD actions
+
     if len(current_route) < max_stops:
 
-        for stop in sorted(graph.neighbors(current_stop)):
+        last_stop = current_route[-1]
 
-            if stop not in current_route:
+        for stop in sorted(graph.neighbors(last_stop)):
+
+            if stop in current_route:
+                continue
+
+            candidate_route = current_route + (stop,)
+
+            if can_finish_unique(
+                graph,
+                candidate_route,
+                existing_routes,
+                max_stops
+            ):
 
                 actions.append(("ADD", stop))
 
-    # 3. Start another route
-    if len(current_route) >= 2:
+    # 4. Check whether current route can be completed
+
+    can_complete = (
+        len(current_route) >= 2
+        and route_key(current_route) not in existing_routes
+    )
+
+    if can_complete:
+
+        # 5. NEW_ROUTE actions
 
         if len(state) < max_routes:
 
-            for stop in sorted(graph.nodes()):
+            completed_routes = (
+                existing_routes
+                | {route_key(current_route)}
+            )
 
-                actions.append(("NEW_ROUTE", stop))
+            for stop in sorted(graph.nodes):
 
-    # 4. End network construction
-    if len(current_route) >= 2:
+                if can_finish_unique(
+                    graph,
+                    (stop,),
+                    completed_routes,
+                    max_stops
+                ):
+
+                    actions.append(("NEW_ROUTE", stop))
+
+        # 6. END action
 
         actions.append(("END", None))
 
     return actions
+
 
 
 
@@ -85,3 +132,61 @@ def apply_action(
     elif action_type == "END":
 
         return state, True
+
+def route_key(route):
+
+    route = tuple(route)
+
+    return min(route, route[::-1])
+
+
+def has_duplicate_routes(state):
+
+    keys = [
+        route_key(route)
+        for route in state
+        if len(route) >= 2
+    ]
+
+    return len(keys) != len(set(keys))
+
+def can_finish_unique(
+    graph,
+    route,
+    existing_routes,
+    max_stops
+):
+
+    # 1. Already a valid unique route
+
+    if (
+        len(route) >= 2
+        and route_key(route) not in existing_routes
+    ):
+        return True
+
+    # 2. Cannot extend further
+
+    if len(route) >= max_stops:
+        return False
+
+    # 3. Check possible extensions
+
+    last_stop = route[-1]
+
+    for stop in graph.neighbors(last_stop):
+
+        if stop in route:
+            continue
+
+        extended_route = route + (stop,)
+
+        if can_finish_unique(
+            graph,
+            extended_route,
+            existing_routes,
+            max_stops
+        ):
+            return True
+
+    return False

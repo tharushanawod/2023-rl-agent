@@ -30,7 +30,7 @@ def calculate_reward(
     # 4. Calculate reward - Equation 16
 
     reward = (
-        served_ratio / total_travel_time
+        served_ratio**2 / total_travel_time
     )
 
     return reward

@@ -55,7 +55,7 @@ env = TransitEnvironment(
     graph,
     demand,
     max_stops=8,
-    max_routes=15
+    max_routes=8
 )
 
 agent = ModifiedQLearningAgent(seed=42)
@@ -63,7 +63,12 @@ agent = ModifiedQLearningAgent(seed=42)
 history, best = train_q_agent(
     env,
     agent,
-    num_episodes=100
+    num_episodes=300
+)
+
+total_steps = sum(
+    result["steps"]
+    for result in history
 )
 
 
@@ -101,6 +106,6 @@ if best is not None:
 else:
 
     print("No feasible network found.")
-
+    
 
 print("Q-table size:", len(agent.q_table))

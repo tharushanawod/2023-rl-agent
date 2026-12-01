@@ -105,13 +105,13 @@ def run_learning_episode(
         state = new_state
 
         # Update END Q-value whenever ending is legal
-        if not done:
+        # if not done:
 
-            end_action = ("END", None)
+        #     end_action = ("END", None)
 
-        if end_action in env.get_available_actions():
+        # if end_action in env.get_available_actions():
 
-            agent.q_table[(state, end_action)] = reward
+        #     agent.q_table[(state, end_action)] = reward
 
         step_count += 1
 
@@ -122,7 +122,12 @@ def run_learning_episode(
             and all(len(route) >= 2 for route in state)
         )
 
-        if complete and info["feasible"] and info["served"] > 0:
+        if (
+            complete
+            and info["feasible"]
+            and info["served"] > 0
+            and not info["has_duplicate_routes"]
+            ):
 
             if (
                 best_in_episode is None

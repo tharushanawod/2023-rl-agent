@@ -1,10 +1,13 @@
 
+from unittest import result
+
 from actions import (
     get_available_actions,
     apply_action
 )
 
 from reward import evaluate_network
+from actions import has_duplicate_routes
 
 
 class TransitEnvironment:
@@ -74,6 +77,12 @@ class TransitEnvironment:
             new_state,
             self.demand
         )
+
+        result["has_duplicate_routes"] = has_duplicate_routes(new_state)
+
+        if result["has_duplicate_routes"]:
+
+            result["reward"] = 0.0
 
         # 4. Update environment
 
