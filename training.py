@@ -104,6 +104,15 @@ def run_learning_episode(
 
         state = new_state
 
+        # Update END Q-value whenever ending is legal
+        if not done:
+
+            end_action = ("END", None)
+
+        if end_action in env.get_available_actions():
+
+            agent.q_table[(state, end_action)] = reward
+
         step_count += 1
 
         # 6. Track best complete, feasible network

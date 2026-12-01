@@ -45,6 +45,12 @@ def load_demand_matrix(file_path):
 
 demand = load_demand_matrix("data/mandl_od_matrix.csv")
 
+
+from environment import TransitEnvironment
+from q_learning_agent import ModifiedQLearningAgent
+from training import train_q_agent
+
+
 env = TransitEnvironment(
     graph,
     demand,
@@ -52,83 +58,49 @@ env = TransitEnvironment(
     max_routes=15
 )
 
-agent = RandomAgent(seed=42)
+agent = ModifiedQLearningAgent(seed=42)
 
-
-
-
-def run_episodes(env, agent, num_episodes=20):
-
-    history = []
-
-    best_result = None
-
-    for episode in range(1, num_episodes + 1):
-
-        # Run one complete episode
-
-        result = run_episode(
-            env,
-            agent,
-            verbose=False
-        )
-
-        info = result["info"]
-
-        history.append(result)
-
-        # Check whether this is the best
-        # feasible final network so far
-
-        if info["feasible"] and info["served"] > 0:
-
-            if (
-                best_result is None
-                or result["reward"] > best_result["reward"]
-            ):
-
-                best_result = result
-
-        # Display episode performance
-
-        print(
-            f"Episode: {episode:3d} | "
-            f"Steps: {result['steps']:3d} | "
-            f"Served: {info['served_ratio'] * 100:6.2f}% | "
-            f"Fleet: {info['fleet']:3d} | "
-            f"Reward: {result['reward']:.10f} | "
-            f"Feasible: {info['feasible']}"
-        )
-
-    return history, best_result
-
-history, best_result = run_episodes(
+history, best = train_q_agent(
     env,
     agent,
-    num_episodes=20,
+    num_episodes=100
 )
 
-import matplotlib.pyplot as plt
+
+print("\n--- Best Network ---")
+
+if best is not None:
+
+    info = best["info"]
+
+    for i, route in enumerate(best["state"], 1):
+
+        print(f"Route {i}: {route}")
+
+    print("Number of routes:", len(best["state"]))
+
+    print("Direct passengers:", info["direct"])
+    print("Transfer passengers:", info["transfer"])
+    print("Unmet passengers:", info["unmet"])
+
+    print(
+        "Served percentage:",
+        round(info["served_ratio"] * 100, 2)
+    )
+
+    print("Fleet:", info["fleet"])
+    print("Frequencies:", info["frequencies"])
+
+    print(
+        "Total travel time:",
+        info["travel_time"]["total"]
+    )
+
+    print(f"Best reward: {best['reward']:.10f}")
+
+else:
+
+    print("No feasible network found.")
 
 
-episode_numbers = list(
-    range(1, len(history) + 1)
-)
-
-rewards = [
-    result["reward"]
-    for result in history
-]
-
-plt.plot(
-    episode_numbers,
-    rewards,
-    label="Episode reward"
-)
-
-plt.xlabel("Episode")
-plt.ylabel("Reward")
-plt.title("Random Agent Performance")
-plt.legend()
-plt.grid(True)
-plt.show()
+print("Q-table size:", len(agent.q_table))
